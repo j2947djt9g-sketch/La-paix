@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Pardon ma choupie 💗</title>
+
+<!-- Polices Google Fonts : rondes et élégantes -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ===========================================================
+     TOKENS — palette, typographie, rayons
+  =========================================================== */
+  :root{
+    --pink-bg:        #fff1f5;
+    --pink-bg-2:      #ffd9e6;
+    --pink-bg-3:      #ffc4d8;
+    --pink-card:      #fffbfc;
+    --pink-strong:    #ff6f91;
+    --pink-strong-2:  #ff3d68;
+    --pink-deep:      #d81159;
+    --text-main:      #6b3a47;
+    --text-soft:      #9a6675;
+    --shadow:         0 18px 40px -12px rgba(216, 17, 89, 0.28);
+    --radius-lg:      28px;
+    --radius-md:      18px;
+    --font-display:   'Quicksand', sans-serif;
+    --font-body:      'Nunito', sans-serif;
+    --safe-top:       env(safe-area-inset-top, 0px);
+    --safe-bottom:    env(safe-area-inset-bottom, 0px);
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    margin:0; padding:0; height:100%; width:100%;
+    font-family:var(--font-body);
+    color:var(--text-main);
+    background: linear-gradient(160deg, var(--pink-bg) 0%, var(--pink-bg-2) 55%, var(--pink-bg-3) 100%);
+    background-size: 200% 200%;
+    animation: bgDrift 14s ease-in-out infinite;
+    overflow-x:hidden;
+  }
+  @keyframes bgDrift{
+    0%,100%{ background-position: 0% 0%; }
+    50%{ background-position: 100% 100%; }
+  }
+
+  #app{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  a{ text-decoration:none; }
+  button{ font: inherit; }
+
+  /* focus visible clavier, accessibilité */
+  .btn:focus-visible{
+    outline: 3px solid var(--pink-deep);
+    outline-offset: 3px;
+  }
+
+  /* ===========================================================
+     CŒURS FLOTTANTS EN ARRIÈRE-PLAN
+  =========================================================== */
+  #hearts-bg{
+    position:fixed; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:1;
+  }
+  .floating-heart{
+    position:absolute;
+    bottom:-40px;
+    font-size:22px;
+    opacity:0.55;
+    animation-name: floatUp;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 2px 4px rgba(216,17,89,0.15));
+  }
+  @keyframes floatUp{
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%  { opacity:0.6; }
+    100% { transform: translateY(-110vh) translateX(var(--drift, 20px)) rotate(25deg); opacity:0; }
+  }
+
+  /* ===========================================================
+     ÉCRANS
+  =========================================================== */
+  .screen{
+    position:absolute; inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: calc(28px + var(--safe-top)) 18px calc(28px + var(--safe-bottom));
+    text-align:center;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform: translateY(18px) scale(0.98);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    z-index:2;
+    overflow-y:auto;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  .screen.active{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ===========================================================
+     CARTE PRINCIPALE
+  =========================================================== */
+  .card{
+    background: var(--pink-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 36px 26px 30px;
+    max-width: 420px;
+    width:100%;
+    position:relative;
+    animation: cardPop 0.6s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes cardPop{
+    0%{ transform: scale(0.85); opacity:0; }
+    100%{ transform: scale(1); opacity:1; }
+  }
+
+  /* petits accents décoratifs aux coins de la carte */
+  .card::before, .card::after{
+    content:"💗";
+    position:absolute;
+    font-size:18px;
+    opacity:0.5;
+  }
+  .card::before{ top:-10px; left:16px; transform: rotate(-12deg); }
+  .card::after{ bottom:-10px; right:16px; transform: rotate(12deg); }
+
+  .big-heart{
+    font-size:56px;
+    display:inline-block;
+    animation: beat 1.35s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(216,17,89,0.35));
+  }
+  @keyframes beat{
+    0%,100%{ transform:scale(1); }
+    25%{ transform:scale(1.14); }
+    40%{ transform:scale(0.96); }
+    55%{ transform:scale(1.08); }
+  }
+
+  h1,h2{
+    font-family: var(--font-display);
+    font-weight:700;
+    margin: 14px 0 6px;
+    line-height:1.35;
+    color: var(--text-main);
+  }
+  h1{ font-size: clamp(20px, 5.5vw, 25px); }
+  h2{ font-size: clamp(19px, 5.2vw, 24px); }
+
+  p.subtitle{
+    font-size: 15px;
+    color: var(--text-soft);
+    margin: 0 0 22px;
+  }
+
+  /* fade-in progressif du texte */
+  .fade-in{ animation: textFade 0.7s ease both; }
+  .fade-in.delay-1{ animation-delay: 0.12s; }
+  .fade-in.delay-2{ animation-delay: 0.26s; }
+  @keyframes textFade{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ===========================================================
+     BOUTONS
+  =========================================================== */
+  .btn{
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 16px;
+    border:none;
+    outline:none;
+    cursor:pointer;
+    border-radius: 999px;
+    padding: 15px 30px;
+    min-width: 140px;
+    min-height: 52px;
+    color:#fff;
+    background: linear-gradient(135deg, var(--pink-strong), var(--pink-strong-2));
+    box-shadow: 0 10px 22px -6px rgba(255,79,110,0.55);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    -webkit-user-select:none; user-select:none;
+    touch-action: manipulation;
+  }
+  .btn:active{ transform: scale(0.93); }
+  .btn:hover{ transform: translateY(-2px); box-shadow: 0 14px 26px -6px rgba(255,79,110,0.6); }
+
+  .btn-ghost{
+    background: #fff;
+    color: var(--pink-deep);
+    box-shadow: 0 6px 16px -6px rgba(216,17,89,0.25);
+    border: 2px solid #ffd7e0;
+  }
+
+  .btn-whatsapp{
+    background: linear-gradient(135deg, #34d399, #22b57a);
+    box-shadow: 0 10px 22px -6px rgba(34,181,122,0.55);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    animation: waPulse 1.8s ease-in-out infinite;
+  }
+  .btn-whatsapp svg{ width:18px; height:18px; flex-shrink:0; }
+  @keyframes waPulse{
+    0%,100%{ box-shadow: 0 10px 22px -6px rgba(34,181,122,0.55); }
+    50%{ box-shadow: 0 10px 30px -4px rgba(34,181,122,0.85); }
+  }
+
+  /* petits cœurs de micro-interaction au toucher de l'écran */
+  .tap-heart{
+    position:fixed;
+    font-size:16px;
+    pointer-events:none;
+    z-index:20;
+    animation: tapPop 0.7s ease-out forwards;
+  }
+  @keyframes tapPop{
+    0%{ transform: translate(-50%,-50%) scale(0.4); opacity:0.9; }
+    100%{ transform: translate(-50%,-50%) translateY(-38px) scale(1); opacity:0; }
+  }
+
+  /* zone de jeu pour les boutons Oui / Non */
+  .choice-zone{
+    position:relative;
+    width:100%;
+    max-width: 420px;
+    height: 230px;
+    margin-top: 6px;
+  }
+  #btn-oui, #btn-non{ position:absolute; }
+  #btn-oui{
+    left:50%; top:34%;
+    transform: translate(-50%,-50%);
+    transition: left 0.35s cubic-bezier(.2,.9,.3,1.2), top 0.35s cubic-bezier(.2,.9,.3,1.2), transform 0.22s ease;
+    z-index:3;
+  }
+  #btn-non{
+    left:50%; top:72%;
+    transform: translate(-50%,-50%);
+    transition: left 0.32s ease, top 0.32s ease, transform 0.22s ease;
+    z-index:2;
+  }
+
+  .taunt-msg{
+    min-height: 22px;
+    font-size: 14px;
+    color: var(--text-soft);
+    font-weight:700;
+    margin-top:4px;
+  }
+
+  /* points de progression, encodent l'avancée dans les 4 écrans */
+  .progress-dots{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-top: 22px;
+  }
+  .progress-dots span{
+    width:8px; height:8px;
+    border-radius:50%;
+    background: #ffd7e0;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .progress-dots span.on{
+    background: var(--pink-strong-2);
+    transform: scale(1.25);
+  }
+
+  /* ===========================================================
+     CONFETTIS / CŒURS DE CÉLÉBRATION
+  =========================================================== */
+  #confetti-layer{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:10;
+    overflow:hidden;
+  }
+  .confetti-heart{
+    position:absolute;
+    top:50%; left:50%;
+    font-size: 26px;
+    opacity:1;
+    animation: burst 1.4s ease-out forwards;
+  }
+  @keyframes burst{
+    0%{ transform: translate(-50%,-50%) scale(0.4); opacity:1; }
+    100%{
+      transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1) rotate(var(--br));
+      opacity:0;
+    }
+  }
+
+  /* ===========================================================
+     ÉCRAN FINAL
+  =========================================================== */
+  .final-heart{
+    font-size:70px;
+    animation: finalBeat 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 8px 14px rgba(216,17,89,0.4));
+  }
+  @keyframes finalBeat{
+    0%,100%{ transform:scale(1) rotate(0deg); }
+    50%{ transform:scale(1.12) rotate(-3deg); }
+  }
+
+  #wa-teaser{
+    margin-top: 8px;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition: opacity 0.5s ease;
+  }
+  #wa-teaser.visible{
+    opacity:1;
+    max-height:200px;
+    animation: textFade 0.6s ease both;
+  }
+  #wa-teaser p{
+    font-weight:800;
+    color:var(--text-main);
+    margin: 0 0 16px;
+  }
+
+  .hidden{ display:none !important; }
+
+  /* protection accessibilité : réduire les animations si demandé */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* écrans très petits */
+  @media (max-width: 340px){
+    .card{ padding: 28px 18px 24px; }
+    .choice-zone{ height: 210px; }
+  }
+
+  /* écrans courts en hauteur (paysage mobile) */
+  @media (max-height: 560px){
+    .big-heart{ font-size:40px; }
+    .final-heart{ font-size:50px; }
+    .choice-zone{ height:190px; }
+    .card{ padding:26px 22px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Arrière-plan de cœurs flottants (généré en JS) -->
+  <div id="hearts-bg"></div>
+
+  <!-- ============ ÉCRAN 1 — ACCUEIL ============ -->
+  <section class="screen active" id="screen-accueil">
+    <div class="card">
+      <div class="big-heart">💗</div>
+      <h1 class="fade-in">J'ai quelque chose à te proposer… 🥺</h1>
+      <p class="subtitle fade-in delay-1">Prends deux minutes, c'est pour nous deux.</p>
+      <button class="btn" id="btn-entrer">Entrer 💗</button>
+      <div class="progress-dots" aria-hidden="true">
+        <span class="on"></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 2 — EXCUSES ============ -->
+  <section class="screen" id="screen-excuse">
+    <div class="card">
+      <h2 id="excuse-question" class="fade-in">On fait la paix, ma choupie ? 🥺💗</h2>
+      <p class="subtitle fade-in delay-1" style="margin-bottom:14px;">Chaque dispute devrait nous rapprocher, jamais nous éloigner. 💗</p>
+      <p class="taunt-msg" id="taunt-msg" role="status" aria-live="polite">&nbsp;</p>
+
+      <div class="choice-zone">
+        <button class="btn" id="btn-oui" aria-label="Oui, on fait la paix">Oui ❤️</button>
+        <button class="btn btn-ghost" id="btn-non" aria-label="Non, pas encore la paix">Non 😤</button>
+      </div>
+      <div class="progress-dots" aria-hidden="true">
+        <span></span><span class="on"></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 3 — CÉLÉBRATION ============ -->
+  <section class="screen" id="screen-celebration">
+    <div class="card">
+      <div class="big-heart">🥹❤️</div>
+      <h2 class="fade-in">Je savais qu'on allait se retrouver. 🥹❤️</h2>
+      <button class="btn" id="btn-pardonne">On fait la paix 💗</button>
+      <div class="progress-dots" aria-hidden="true">
+        <span></span><span></span><span class="on"></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 4 — FINAL ============ -->
+  <section class="screen" id="screen-final">
+    <div class="card">
+      <div class="final-heart">❤️</div>
+      <h1 class="fade-in">On est en paix, ma choupie ❤️🥹</h1>
+      <p class="subtitle fade-in delay-1">Chaque dispute nous rapproche, jamais l'inverse. 💗</p>
+
+      <div id="wa-teaser">
+        <p>Maintenant viens me parler sur WhatsApp… 👀❤️</p>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" id="btn-whatsapp">
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.7 4.607 1.907 6.472L4 29l7.72-1.868A11.94 11.94 0 0 0 16 27c6.628 0 12-5.373 12-12S22.629 3 16.001 3zm0 21.6c-1.94 0-3.75-.55-5.29-1.5l-.38-.23-4.58 1.11 1.13-4.47-.25-.39A9.55 9.55 0 0 1 5.4 15c0-5.85 4.75-10.6 10.6-10.6S26.6 9.15 26.6 15 21.85 24.6 16.001 24.6zm5.79-7.93c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.71.16-.21.32-.81 1.03-1 1.24-.18.21-.37.23-.68.08-.32-.16-1.34-.49-2.55-1.57-.94-.84-1.58-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.55.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63 0 1.55 1.13 3.05 1.29 3.26.16.21 2.22 3.39 5.38 4.75.75.32 1.34.51 1.8.66.76.24 1.44.21 1.99.13.61-.09 1.88-.77 2.14-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37z"/></svg>
+          M'envoyer un message sur WhatsApp
+        </a>
+      </div>
+      <div class="progress-dots" aria-hidden="true">
+        <span></span><span></span><span></span><span class="on"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Couche pour les confettis / cœurs de célébration -->
+  <div id="confetti-layer"></div>
+
+</div>
+
+<script>
+/* =====================================================================
+   UTILITAIRES
+===================================================================== */
+const $ = (sel) => document.querySelector(sel);
+
+/** Change d'écran actif avec une transition douce */
+function goToScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  requestAnimationFrame(() => {
+    $(id).classList.add('active');
+  });
+}
+
+/* =====================================================================
+   ARRIÈRE-PLAN : CŒURS FLOTTANTS
+===================================================================== */
+const heartsBg = $('#hearts-bg');
+const heartEmojis = ['💗','💕','💓','💖','❤️'];
+
+function spawnFloatingHeart(){
+  const heart = document.createElement('span');
+  heart.className = 'floating-heart';
+  heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  const left = Math.random() * 100;
+  const duration = 7 + Math.random() * 6;
+  const drift = (Math.random() * 80 - 40) + 'px';
+  const size = 16 + Math.random() * 16;
+  heart.style.left = left + 'vw';
+  heart.style.fontSize = size + 'px';
+  heart.style.animationDuration = duration + 's';
+  heart.style.setProperty('--drift', drift);
+  heartsBg.appendChild(heart);
+  setTimeout(() => heart.remove(), duration * 1000 + 200);
+}
+setInterval(spawnFloatingHeart, 900);
+for(let i=0;i<4;i++) setTimeout(spawnFloatingHeart, i*350); // amorce au chargement
+
+/* =====================================================================
+   MICRO-INTERACTIONS AU TOUCHER (mobile & desktop)
+===================================================================== */
+function vibrate(ms){
+  // retour haptique léger sur mobile, silencieux si non supporté
+  try{ if (navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+}
+
+function spawnTapHeart(x, y){
+  const h = document.createElement('span');
+  h.className = 'tap-heart';
+  h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  h.style.left = x + 'px';
+  h.style.top = y + 'px';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 750);
+}
+
+// petit cœur discret à chaque tap/clic sur un bouton, + vibration légère
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const rect = btn.getBoundingClientRect();
+    spawnTapHeart(rect.left + rect.width / 2, rect.top);
+    vibrate(12);
+  });
+});
+
+/* =====================================================================
+   ÉCRAN 1 -> ÉCRAN 2
+===================================================================== */
+$('#btn-entrer').addEventListener('click', () => {
+  goToScreen('#screen-excuse');
+});
+
+/* =====================================================================
+   ÉCRAN 2 : LOGIQUE DES BOUTONS OUI / NON
+===================================================================== */
+const zone = $('.choice-zone');
+const btnOui = $('#btn-oui');
+const btnNon = $('#btn-non');
+const tauntMsg = $('#taunt-msg');
+
+let nonClicks = 0;
+let ouiEncounters = 0;          // nombre de fois où on a "raté" le bouton Oui
+const OUI_DODGE_MAX = 4;        // au-delà, le bouton devient attrapable
+const NON_MIN_SCALE = 0.72;     // le bouton Non rétrécit un peu, jamais illisible
+
+const nonMessages = [
+  "Même pas un petit peu ? 🥺",
+  "Tu es sûre ? 🥺",
+  "Vraiment vraiment ? 😭",
+  "Même si chaque dispute doit nous rapprocher ? 💔",
+  "Ma choupie, réfléchis encore… 🥹",
+  "Dernière chance de faire la paix… ❤️"
+];
+
+/** Renvoie une position aléatoire (left/top en %) qui garde le bouton visible dans la zone */
+function randomPositionInZone(el){
+  const zoneRect = zone.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+
+  // marge de sécurité pour ne jamais coller aux bords
+  const padX = Math.min(42, (elRect.width / zoneRect.width) * 100 / 2 + 8);
+  const padY = Math.min(42, (elRect.height / zoneRect.height) * 100 / 2 + 8);
+
+  const left = padX + Math.random() * (100 - 2 * padX);
+  const top  = padY + Math.random() * (100 - 2 * padY);
+  return { left, top };
+}
+
+function moveButton(el){
+  const pos = randomPositionInZone(el);
+  el.style.left = pos.left + '%';
+  el.style.top = pos.top + '%';
+}
+
+/* ---- Bouton NON : ludique, jamais bloquant ---- */
+btnNon.addEventListener('click', () => {
+  const msgIndex = Math.min(nonClicks, nonMessages.length - 1);
+  tauntMsg.textContent = nonMessages[msgIndex];
+
+  // après le tout premier clic, on ajoute la petite phrase d'insistance
+  if (nonClicks === 0){
+    setTimeout(() => {
+      tauntMsg.textContent = "Bon… je vais devoir insister alors. 😭";
+    }, 1400);
+  }
+
+  nonClicks++;
+  moveButton(btnNon);
+
+  // le bouton Non devient légèrement plus petit à chaque clic (jamais illisible)
+  const scale = Math.max(NON_MIN_SCALE, 1 - nonClicks * 0.06);
+  btnNon.style.transform = `translate(-50%,-50%) scale(${scale})`;
+});
+
+/* ---- Bouton OUI : coquin au début, puis attrapable ---- */
+function dodgeOui(){
+  ouiEncounters++;
+  moveButton(btnOui);
+
+  // le bouton grossit légèrement à chaque tentative pour devenir plus facile à attraper
+  const growth = 1 + Math.min(ouiEncounters, OUI_DODGE_MAX) * 0.06;
+  btnOui.style.transform = `translate(-50%,-50%) scale(${growth})`;
+
+  const teaseTexts = [
+    "Pas si vite… 😏",
+    "Essaie encore ! 😆",
+    "Presque ! 👀",
+    "Allez, un dernier effort… 🥹"
+  ];
+  tauntMsg.textContent = teaseTexts[Math.min(ouiEncounters - 1, teaseTexts.length - 1)];
+}
+
+// Sur ordinateur : le survol fait fuir le bouton
+btnOui.addEventListener('mouseenter', () => {
+  if (ouiEncounters < OUI_DODGE_MAX){
+    dodgeOui();
+  }
+});
+
+// Sur mobile et ordinateur : le clic/tap gère la logique principale
+btnOui.addEventListener('click', (e) => {
+  if (ouiEncounters < OUI_DODGE_MAX){
+    e.preventDefault();
+    dodgeOui();
+    return;
+  }
+  handleOuiSuccess();
+});
+
+function handleOuiSuccess(){
+  tauntMsg.textContent = "";
+  launchHeartBurst();
+  setTimeout(() => goToScreen('#screen-celebration'), 350);
+}
+
+/* =====================================================================
+   CONFETTIS / CŒURS DE CÉLÉBRATION
+===================================================================== */
+const confettiLayer = $('#confetti-layer');
+function launchHeartBurst(){
+  const count = 26;
+  for(let i=0;i<count;i++){
+    const h = document.createElement('span');
+    h.className = 'confetti-heart';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 120 + Math.random() * 220;
+    const bx = Math.cos(angle) * distance + 'px';
+    const by = Math.sin(angle) * distance + 'px';
+    const br = (Math.random() * 360) + 'deg';
+    h.style.setProperty('--bx', bx);
+    h.style.setProperty('--by', by);
+    h.style.setProperty('--br', br);
+    h.style.left = (40 + Math.random() * 20) + 'vw';
+    h.style.top = (35 + Math.random() * 20) + 'vh';
+    h.style.fontSize = (18 + Math.random() * 20) + 'px';
+    confettiLayer.appendChild(h);
+    setTimeout(() => h.remove(), 1500);
+  }
+}
+
+/* =====================================================================
+   ÉCRAN 3 -> ÉCRAN 4
+===================================================================== */
+$('#btn-pardonne').addEventListener('click', () => {
+  goToScreen('#screen-final');
+  setTimeout(launchHeartBurst, 250);
+
+  // le message + bouton WhatsApp apparaissent brièvement après le message de remerciement
+  const teaser = $('#wa-teaser');
+  teaser.classList.remove('visible');
+  setTimeout(() => teaser.classList.add('visible'), 1200);
+});
+
+/* =====================================================================
+   REDIRECTION WHATSAPP
+===================================================================== */
+// Numéro ivoirien fourni : 01 41 53 13 00 -> format international pour wa.me (Côte d'Ivoire : +225)
+// IMPORTANT : depuis la réforme ARTCI de janvier 2021, le "0" initial fait partie
+// intégrante du numéro national ivoirien et DOIT être conservé après l'indicatif +225
+// (contrairement à la France). Ex. officiel ARTCI/ITU : +225 01 XX XX XXXX.
+const phoneDigits = "0141531300".replace(/\s/g, '');
+const internationalPhone = "225" + phoneDigits; // on garde le 0 initial, on ajoute l'indicatif +225
+
+const prefilledMessage = "Viens faire des bisous mon bébé 🥰 Toute dispute doit nous rapprocher, viens téter 💗";
+const whatsappUrl = `https://wa.me/${internationalPhone}?text=${encodeURIComponent(prefilledMessage)}`;
+
+$('#btn-whatsapp').setAttribute('href', whatsappUrl);
+
+/* =====================================================================
+   ROBUSTESSE : recentrer Oui/Non si la fenêtre change de taille
+   (ex. rotation d'écran) pour éviter qu'un bouton reste hors-vue
+===================================================================== */
+window.addEventListener('resize', () => {
+  if (!$('#screen-excuse').classList.contains('active')) return;
+  // on ramène doucement les deux boutons dans une position sûre du nouveau viewport
+  btnOui.style.left = '50%'; btnOui.style.top = '34%';
+  btnNon.style.left = '50%'; btnNon.style.top = '72%';
+});
+</script>
+
+</body>
+</html>
